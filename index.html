@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radar okazji Kraków</title>
+<meta name="description" content="Wydarzenia, promocje studenckie i dofinansowania w Krakowie i Małopolsce.">
+<style>
+:root{--bg:#f2f3f5;--card:#fff;--ink:#111318;--mut:#667080;--line:#e3e6ea;--acc:#e11d48;--link:#1d4ed8}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0d10;--card:#16191f;--ink:#f0f2f5;--mut:#98a1af;--line:#272c35;--acc:#fb7185;--link:#8ab4ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line)}
+.wrap{max-width:640px;margin:auto}
+h1{margin:0;padding:12px 16px 4px;font-size:1.35rem;letter-spacing:-.02em}h1 i{font-style:normal;color:var(--acc)}
+nav{display:flex;gap:4px;overflow-x:auto;padding:0 8px;scrollbar-width:none}
+nav button{flex:none;background:none;border:0;border-bottom:3px solid transparent;color:var(--mut);font:600 .95rem system-ui;padding:10px 9px;cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+main{padding:12px 12px 40px}
+article{background:var(--card);border-radius:16px;overflow:hidden;margin-bottom:12px}
+summary{list-style:none;cursor:pointer;display:flex;gap:12px;padding:14px}summary::-webkit-details-marker{display:none}
+.art{flex:none;width:88px;height:88px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:2.2rem;background:linear-gradient(135deg,var(--a),var(--b))}
+.hero summary{flex-direction:column;padding:0}.hero .art{width:100%;height:160px;border-radius:0;font-size:4rem}.hero .txt{padding:0 14px 14px}.hero h2{font-size:1.35rem}
+.txt{min-width:0}.meta{font-size:.76rem;color:var(--mut);margin-bottom:3px}.meta b{color:var(--acc);text-transform:uppercase;letter-spacing:.04em}
+h2{margin:0;font-size:1rem;line-height:1.3}.lead{margin:6px 0 0;font-size:.92rem;color:var(--mut)}
+article:not(.hero) .lead{display:none}details[open] .lead{display:block}
+.body{padding:0 14px 16px}dl{display:grid;grid-template-columns:4.6em 1fr;gap:6px 10px;margin:0;border-top:1px solid var(--line);padding-top:12px}
+dt{color:var(--mut)}dd{margin:0;white-space:pre-line}.note{font-size:.88rem;color:var(--mut);margin:10px 0 0}
+.save{display:block;width:100%;margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:10px;background:none;color:var(--ink);font:600 1rem system-ui;cursor:pointer}
+a.src{display:block;margin-top:14px;text-align:center;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--link);font-weight:600;text-decoration:none}
+.foot{font-size:.8rem;color:var(--mut);text-align:center}
+</style></head><body>
+<header><div class="wrap"><h1>radar<i>okazji</i> Kraków</h1><nav id="tabs" role="tablist"></nav></div></header>
+<main class="wrap" id="feed"></main>
+<script>
+const TABS=[["naj","Najlepsze"],["zap","⭐ Zapisane"],["studia","Studia"],["wydarzenia","Wydarzenia"],["promocje","Promocje"],["dofinansowania","Dofinansowania"],["pozniej","Wróci"],["poradnik","Poradnik"]];
+const LOOK={studia:["🎓","#6366f1","#a855f7"],wydarzenia:["🔭","#0f172a","#2563eb"],promocje:["🏊","#06b6d4","#10b981"],dofinansowania:["💼","#f59e0b","#ef4444"],poradnik:["💡","#ec4899","#f59e0b"]};
+const ITEMS=[
+ {
+  "title": "Jak zamknąć gwiazdę na Ziemi i jej nie upuścić?",
+  "category": "wydarzenia",
+  "tag": "Za darmo",
+  "what": "Wykład o plazmie na Wydziale Fizyki UJ.",
+  "when": "12.01.2027, 18:00",
+  "how": "Wstęp bezpłatny. Wydział Fizyki UJ, ul. Łojasiewicza 11.",
+  "amount": "0 zł",
+  "url": "https://blizejnauki.fais.uj.edu.pl/program",
+  "source": "Bliżej Nauki, UJ",
+  "end": "2027-01-12",
+  "checked": "2026-12-31",
+  "best": 1
+ },
+ {
+  "title": "Park Wodny w Krakowie o połowę taniej dla studentów",
+  "category": "promocje",
+  "tag": "Co wtorek",
+  "what": "Zniżka na halę basenową we wtorki.",
+  "when": "Wtorki, poza świętami i długimi weekendami.",
+  "how": "Ważna legitymacja studencka, do 26 lat.",
+  "amount": "50% zniżki",
+  "url": "https://www.parkwodny.pl/oferta/studenckie-wtorki/",
+  "source": "Park Wodny",
+  "checked": "2026-12-31",
+  "best": 2
+ },
+ {
+  "title": "Noc Biologów na Wydziale Biologii UJ",
+  "category": "wydarzenia",
+  "tag": "15 stycznia",
+  "what": "Noc Biologów na Uniwersytecie Jagiellońskim.",
+  "when": "15.01.2027",
+  "how": "Rezerwacje przez nocbiologow.pl.",
+  "url": "https://wb.uj.edu.pl/dla-szkol/noc-biologow",
+  "source": "Wydział Biologii UJ",
+  "end": "2027-01-15",
+  "checked": "2026-12-31",
+  "best": 4
+ },
+ {
+  "title": "Czy czarne dziury niszczą informację?",
+  "category": "wydarzenia",
+  "tag": "Za darmo",
+  "what": "Wykład z cyklu Bliżej Nauki na Wydziale Fizyki UJ.",
+  "when": "26.01.2027, 18:00",
+  "how": "Wstęp bezpłatny. ul. Łojasiewicza 11.",
+  "amount": "0 zł",
+  "url": "https://blizejnauki.fais.uj.edu.pl/program",
+  "source": "Bliżej Nauki, UJ",
+  "end": "2027-01-26",
+  "checked": "2026-12-31",
+  "best": 7
+ },
+ {
+  "title": "7000 zł od Małopolski dla aktywnych studentów",
+  "category": "studia",
+  "tag": "Nabór zamknięty",
+  "what": "Stypendium im. św. Jana Pawła II. Na latach wyższych za aktywność społeczną, uzdolnienia multidyscyplinarne, artystyczne lub sportowe.",
+  "when": "Ostatni nabór: 3–16.10.2026. Kolejny prawdopodobnie jesienią 2027 (niepotwierdzone).",
+  "how": "Warunki i wniosek w regulaminie.",
+  "amount": "7000 zł brutto na rok (lata wyższe), 6000 zł (I rok)",
+  "url": "https://www.malopolska.pl/malopolskie-programy-stypendialne/malopolskie-stypendium-im-sw-jana-pawla-ii-dla-mistrzow-edukacji/20262027",
+  "source": "Małopolska",
+  "checked": "2026-12-31",
+  "wraca": true
+ },
+ {
+  "title": "Premia dla młodego rolnika: 200 lub 300 tys. zł",
+  "category": "dofinansowania",
+  "tag": "Nabór zamknięty",
+  "what": "Dla osób w wieku 18–40 lat z gospodarstwem od najwyżej 24 miesięcy lub jeszcze nierozpoczętym.",
+  "when": "Ostatni nabór: czerwiec–lipiec 2026.",
+  "how": "Biznesplan, numer producenta, kwalifikacje rolnicze (można uzupełnić). Trzeba kierować gospodarstwem.",
+  "amount": "300 tys. zł przy produkcji zwierzęcej, w pozostałych 200 tys. zł",
+  "note": "Sprawdź pełny regulamin.",
+  "url": "https://www.gov.pl/web/arimr/premie-dla-mlodych-rolnikow--nabor-od-1-czerwca-do-30-lipca-2026-r",
+  "source": "ARiMR",
+  "checked": "2026-12-31",
+  "wraca": true
+ },
+ {
+  "title": "Dotacja na własną firmę z urzędu pracy",
+  "category": "dofinansowania",
+  "tag": "Dla bezrobotnych",
+  "what": "Pieniądze na założenie firmy, głównie dla zarejestrowanych bezrobotnych.",
+  "how": "Wniosek do urzędu pracy. Warunki: brak firmy przez ostatnie 12 miesięcy, firma min. 12 miesięcy, zabezpieczenie.",
+  "amount": "do 6 przeciętnych pensji",
+  "url": "https://gupkrakow.praca.gov.pl/dla-bezrobotnych-i-poszukujacych-pracy/formy-wsparcia/dofinansowanie-podjecia-dzialalnosci-gospodarczej",
+  "source": "Grodzki Urząd Pracy w Krakowie",
+  "checked": "2026-12-31"
+ },
+ {
+  "title": "BITEhack IX: 24-godzinny hackathon BEST AGH",
+  "category": "wydarzenia",
+  "tag": "16–17 stycznia",
+  "what": "Kategorie: klasyczna, robotyczna i AI.",
+  "when": "16–17.01.2027",
+  "how": "Drużyny 4-osobowe studentów z ważną legitymacją.",
+  "url": "https://bitehack.best.krakow.pl/",
+  "source": "BEST AGH Kraków",
+  "end": "2027-01-17",
+  "checked": "2026-12-31",
+  "best": 5
+ },
+ {
+  "title": "Europejski Korpus Solidarności: nabór do 18 lutego",
+  "category": "dofinansowania",
+  "tag": "do 18.02",
+  "what": "Dla osób w wieku 18–30 lat. Projekty solidarności składają grupy młodych, projekty wolontariatu składają organizacje.",
+  "when": "18.02.2027, 12:00 (kolejny termin 5.10.2027)",
+  "url": "https://www.frse.org.pl/aktualnosci/eks-2027-przewodnik-po-programie-terminy-informacje-o-naborach",
+  "source": "FRSE",
+  "end": "2027-02-18",
+  "checked": "2026-12-31"
+ },
+ {
+  "title": "Fulbright BioLAB: roczny staż badawczy w USA",
+  "category": "studia",
+  "tag": "do 1.02",
+  "what": "30–40 miejsc. Od marca 2027 trzeba być na studiach magisterskich (jednolitych od 4. roku) lub w szkole doktorskiej, mieć doświadczenie w laboratorium i bardzo dobrze znać angielski. Zalecana średnia powyżej 4,0.",
+  "when": "Wnioski do 1.02.2027, 15:00. Wyjazd w lipcu 2027.",
+  "how": "Wniosek według zasad na stronie programu. Wizę (185 USD) i opłatę SEVIS (350 USD) płaci się samemu.",
+  "amount": "36–39 tys. USD rocznie brutto",
+  "url": "https://fulbright.edu.pl/biolab/",
+  "source": "Fulbright Poland",
+  "end": "2027-02-01",
+  "checked": "2026-12-31",
+  "best": 6
+ },
+ {
+  "title": "Roczny bilet studencki w Krakowie za 365 zł",
+  "category": "promocje",
+  "tag": "365 zł",
+  "what": "Autobusy i tramwaje w I strefie.",
+  "when": "Od 1.11.2026; od 4.01.2027 także dla doktorantów.",
+  "how": "Ważna legitymacja i aktywna Karta Krakowska.",
+  "amount": "365 zł za rok",
+  "url": "https://ztp.krakow.pl/wszystkie-aktualnosci/kmk/365-zl-za-365-dni-krakow-obnizy-cene-rocznego-biletu-dla-studentow.html",
+  "source": "ZTP Kraków",
+  "checked": "2026-12-31",
+  "best": 3
+ },
+ {
+  "title": "Stypendium, dotacja, pożyczka: czym się różnią?",
+  "category": "poradnik",
+  "tag": "Podstawy",
+  "what": "Stypendium: za wyniki lub trudną sytuację, zwykle bez zwrotu.\nDotacja: bez zwrotu, jeśli dotrzymasz warunków; inaczej oddajesz z odsetkami.\nPożyczka: co do zasady oddajesz, czasem część można umorzyć; bywa tańsza niż w banku.",
+  "checked": "2026-12-31"
+ },
+ {
+  "title": "Jak dostać dotację w pięciu krokach",
+  "category": "poradnik",
+  "tag": "Krok po kroku",
+  "what": "1. Urząd ogłasza nabór z terminem i regulaminem.\n2. Sprawdzasz, czy spełniasz warunki w dniu składania.\n3. Piszesz wniosek, często z biznesplanem.\n4. Często komisja przyznaje punkty; pieniędzy może nie starczyć.\n5. Umowa, wydatki zgodnie z planem, rozliczenie.",
+  "note": "Meldunek często nie wystarcza: liczy się faktyczne miejsce zamieszkania, nauki lub firmy. Nieprawdziwe oświadczenie grozi zwrotem pieniędzy i odpowiedzialnością karną.",
+  "checked": "2026-12-31"
+ }
+];
+const today=new Date().toLocaleDateString("sv-SE");
+let saved={};try{saved=JSON.parse(localStorage.getItem("radar-zapisane"))||{}}catch(e){}
+const keep=()=>{try{localStorage.setItem("radar-zapisane",JSON.stringify(saved))}catch(e){}};
+let current="naj";
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const pl=d=>d.split("-").reverse().join(".");
+function card(i,hero){
+ const a=el("article",hero?"hero":""),d=el("details"),s=el("summary"),art=el("div","art"),t=el("div","txt"),m=el("div","meta"),b=el("div","body"),dl=el("dl");
+ const [ico,c1,c2]=LOOK[i.category];art.textContent=ico;art.style.setProperty("--a",c1);art.style.setProperty("--b",c2);art.setAttribute("aria-hidden","true");
+ m.append(el("b","",i.tag||i.category),document.createTextNode(i.source?" · "+i.source:""));
+ t.append(m,el("h2","",i.title),el("p","lead",i.what.split("\n")[0]));s.append(art,t);
+ [["Co",i.what],["Kiedy",i.when],["Jak",i.how],["Ile",i.amount],["Stan na",pl(i.checked)]].forEach(([k,v])=>{if(v)dl.append(el("dt","",k),el("dd","",v))});
+ b.append(dl);
+ if(i.note)b.append(el("p","note",i.note));
+ if(i.url){const l=el("a","src","Czytaj u źródła →");l.href=i.url;l.target="_blank";l.rel="noopener noreferrer";b.append(l)}
+ const sv=el("button","save",saved[i.title]?"★ Usuń z zapisanych":"☆ Zapisz");
+ sv.onclick=()=>{if(saved[i.title])delete saved[i.title];else saved[i.title]=1;keep();
+  if(current==="zap")show("zap");else sv.textContent=saved[i.title]?"★ Usuń z zapisanych":"☆ Zapisz"};
+ b.append(sv);
+ d.append(s,b);a.append(d);return a;
+}
+function show(tab){
+ current=tab;
+ document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===tab));
+ const list=ITEMS.filter(i=>!(i.end&&i.end<today)&&(tab==="zap"?Object.hasOwn(saved,i.title):
+  tab==="pozniej"?i.wraca:tab==="naj"?i.best&&!i.wraca:i.category===tab&&!i.wraca));
+ if(tab==="naj")list.sort((a,b)=>a.best-b.best);
+ const feed=document.getElementById("feed");feed.replaceChildren(...list.map((i,n)=>card(i,n===0)));
+ if(!list.length)feed.append(el("p","foot",tab==="zap"?"Stuknij kafel i wybierz „Zapisz”. Lista zostaje na tym urządzeniu.":"Na razie nic aktualnego."));
+ feed.append(el("p","foot","Terminy i warunki sprawdź u źródła."));
+ scrollTo(0,0);
+}
+TABS.forEach(([k,n])=>{const b=el("button","",n);b.dataset.t=k;b.role="tab";b.onclick=()=>show(k);document.getElementById("tabs").append(b)});
+show("naj");
+</script></body></html>
